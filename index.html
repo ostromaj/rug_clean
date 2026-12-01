@@ -76,6 +76,34 @@ h2{font-size:30px;line-height:1.08;margin:8px 0 6px;text-wrap:balance}
 .slot.myth{box-shadow:inset 0 0 0 2px #b88cff;background:linear-gradient(160deg,var(--soft),rgba(199,125,255,.18))}
 .fly{position:fixed;left:0;top:0;z-index:9;width:46px;height:46px;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.4))}
 .fly svg{width:100%;height:100%}
+/* my room */
+.scene{position:relative;aspect-ratio:16/10;border-radius:18px;overflow:hidden;margin-top:12px;box-shadow:inset 0 0 40px rgba(0,0,0,.25)}
+.scene .wall{position:absolute;inset:0 0 45% 0;background:repeating-linear-gradient(90deg,#f1dfc0 0 26px,#ead3ad 26px 52px)}
+.scene .floor{position:absolute;inset:55% 0 0 0;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,0) 40%),repeating-linear-gradient(90deg,#a8724a 0 68px,#8f5d3a 68px 70px,#b07a50 70px 138px,#8f5d3a 138px 140px)}
+.scene .base{position:absolute;left:0;right:0;top:53.5%;height:2.2%;background:#6b4a2b}
+.scene .win{position:absolute;left:39%;top:7%;width:22%;height:29%;background:linear-gradient(#9fd3ff,#e6f5ff);border:6px solid #fffaf0;border-radius:4px;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.scene .win::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:5px;margin-left:-2.5px;background:#fffaf0}
+.scene .win::after{content:"";position:absolute;top:50%;left:0;right:0;height:5px;margin-top:-2.5px;background:#fffaf0}
+.scene .plaque{position:absolute;left:50%;top:40%;transform:translateX(-50%);max-width:34%;background:#6b4a2b;color:#ffe9c2;font-weight:600;font-size:13px;padding:4px 12px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.card .spot{background:none;font-size:13px}
+.spot{position:absolute;padding:0;margin:0;background:none;border-radius:6px;min-height:0;display:flex;align-items:center;justify-content:center;color:inherit}
+.spot canvas{width:100%;height:100%;display:block}
+.spot.floor{perspective:700px}.spot.floor>*{transform:rotateX(52deg);transform-origin:50% 65%}
+.spot.wall::before{content:"";position:absolute;top:3%;left:-5%;right:-5%;height:6px;background:#6b4a2b;border-radius:3px;z-index:1}
+.spot .empty{border:3px dashed rgba(255,255,255,.8);border-radius:12px;width:86%;height:80%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6);background:rgba(0,0,0,.12)}
+.spot.floor .empty{font-size:20px}
+.spot.wall .empty{border-color:rgba(107,74,43,.55);color:#6b4a2b;text-shadow:none;background:rgba(255,255,255,.25)}
+.spot.leg canvas{filter:drop-shadow(0 0 8px rgba(255,213,74,.9))}
+.spot.myth canvas{animation:mglow 3s linear infinite}
+@keyframes mglow{0%,100%{filter:drop-shadow(0 0 9px #ff6ad5)}33%{filter:drop-shadow(0 0 9px #7cf3c8)}66%{filter:drop-shadow(0 0 9px #94d0ff)}}
+.rname{display:flex;align-items:center;gap:10px;margin-top:10px;font-weight:600;flex-wrap:wrap}
+.rname input{font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:2px solid var(--soft);background:var(--soft);color:var(--cink);min-height:44px;width:min(260px,100%)}
+.rname input:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.card button.slot{display:block;border-radius:10px;padding:6px;min-height:0;text-align:left;font-weight:400;font-size:13px}
+#pickGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+@media(max-width:600px){#pickGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:430px){#rugNo{display:none}}
+@media(prefers-reduced-motion:reduce){.spot.myth canvas{animation:none}}
 #c.pop{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{45%{transform:scale(1.035)}}
 @media(prefers-reduced-motion:reduce){#c.pop,.card{animation:none}}
@@ -85,6 +113,7 @@ h2{font-size:30px;line-height:1.08;margin:8px 0 6px;text-wrap:balance}
 <header>
   <div class="logo">Rug <b>Clean</b></div>
   <div id="rugNo">Rug #1</div>
+  <button id="roomBtn">My Room</button>
   <button id="collBtn" aria-label="Open rug collection"><span class="lbl">Collection </span><span id="collMini">0/48</span></button>
   <button id="sndBtn" aria-pressed="true">Sound on</button>
 </header>
@@ -107,7 +136,22 @@ h2{font-size:30px;line-height:1.08;margin:8px 0 6px;text-wrap:balance}
     <p class="meta" id="rvMeta"></p>
     <div class="ba"><figure><img id="rvBefore" alt="Rug before cleaning"><figcaption>Before</figcaption></figure><figure><img id="rvAfter" alt="Rug after cleaning"><figcaption>After</figcaption></figure></div>
     <p class="new" id="rvNew"></p>
-    <div class="rowb"><button id="rvColl">Collection</button><button class="primary" id="rvNext">Next dirty rug</button></div>
+    <div class="rowb"><button id="rvColl">Collection</button><button id="rvRoom">Show it off in my room</button><button class="primary" id="rvNext">Next dirty rug</button></div>
+  </div>
+</div>
+
+<div class="modal" id="room" role="dialog" aria-modal="true" aria-labelledby="roomTitle">
+  <div class="card wide">
+    <div class="chead"><h2 id="roomTitle">My Room</h2><button id="roomClose">Back to washing</button></div>
+    <label class="rname">Room name <input id="roomName" maxlength="24" placeholder="My Rug Room" autocomplete="off"></label>
+    <div class="scene"><div class="wall"></div><div class="floor"></div><div class="base"></div><div class="win"></div><div class="plaque" id="plaque">My Rug Room</div><div id="spots"></div></div>
+    <p class="meta">Tap any spot to hang or lay down one of your rugs. Your room saves on this device.</p>
+  </div>
+</div>
+<div class="modal" id="pick" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+  <div class="card wide">
+    <div class="chead"><h2 id="pickTitle">Pick a rug</h2><button id="pickEmpty">Clear this spot</button><button id="pickClose">Cancel</button></div>
+    <div id="pickGrid"></div>
   </div>
 </div>
 
@@ -472,14 +516,40 @@ function openColl(){const g=$('#grid');g.innerHTML='';let have=0;
     const lab=document.createElement('span');lab.textContent=f?f.name.replace(/^The /,''):`${PALS[p].n} ${STYLES[s][0]}?`;if(!f)lab.textContent='???';cell.append(cc,lab);g.append(cell)}
   const sf=save.found.super;if(sf){const cell=document.createElement('div');cell.className='slot myth';const cc=document.createElement('canvas');cc.width=150;cc.height=104;drawRug(cc.getContext('2d'),150,104,{...SUPER,name:sf.name});const lab=document.createElement('span');lab.textContent='Super Mythic';cell.append(cc,lab);g.append(cell)}
   $('#collCount').textContent=have+' / '+TOTAL;$('#coll').classList.add('show');$('#collClose').focus()}
+/* ---------- my room ---------- */
+const SPOTS=[{c:'wall',x:6,y:6,w:17,h:42,cw:300,ch:440},{c:'wall',x:77,y:6,w:17,h:42,cw:300,ch:440},{c:'floor',x:20,y:49,w:60,h:46,cw:600,ch:420},{c:'floor',x:0,y:67,w:26,h:32,cw:330,ch:240},{c:'floor',x:74,y:67,w:26,h:32,cw:330,ch:240}];
+const RANK={'Super Mythic':4,Mythic:3,Legendary:2,Rare:1,Common:0};
+function roomData(){if(!save.room||!Array.isArray(save.room.spots))save.room={name:'',spots:[null,null,null,null,null]};return save.room}
+function metaFor(k){const f=save.found[k];if(!f)return null;if(k==='super')return{...SUPER,name:f.name};const[st,pal]=k.split('-').map(Number);return{seed:f.seed,st,pal,rarity:f.rarity,shape:f.shape||'rect',name:f.name}}
+function renderRoom(){const r=roomData(),sc=$('#spots');sc.innerHTML='';
+  SPOTS.forEach((sp,i)=>{const b=document.createElement('button');b.className='spot '+sp.c;b.style.cssText=`left:${sp.x}%;top:${sp.y}%;width:${sp.w}%;height:${sp.h}%`;const m=r.spots[i]&&metaFor(r.spots[i]);
+    if(m){const cc=document.createElement('canvas');cc.width=sp.cw;cc.height=sp.ch;drawRug(cc.getContext('2d'),sp.cw,sp.ch,m);b.append(cc);b.setAttribute('aria-label',`Spot ${i+1}: ${m.name}. Tap to change.`);if(m.rarity==='Legendary')b.classList.add('leg');if(m.rarity.includes('Mythic'))b.classList.add('myth')}
+    else{const e=document.createElement('span');e.className='empty';e.textContent='+ Add';b.append(e);b.setAttribute('aria-label',`Spot ${i+1}: empty. Tap to add a rug.`)}
+    b.onclick=()=>openPick(i);sc.append(b)});
+  $('#plaque').textContent=r.name||'My Rug Room'}
+function openRoom(){const r=roomData();$('#roomName').value=r.name||'';renderRoom();$('#room').classList.add('show');$('#roomClose').focus()}
+let pickI=0;
+function openPick(i){pickI=i;const r=roomData(),g=$('#pickGrid');g.innerHTML='';
+  const keys=Object.keys(save.found).sort((a,b)=>RANK[save.found[b].rarity]-RANK[save.found[a].rarity]);
+  if(!keys.length){const p=document.createElement('p');p.className='meta';p.textContent='Clean your first rug and it will show up here.';g.append(p)}
+  for(const k of keys){const m=metaFor(k);if(!m)continue;const b=document.createElement('button');b.className='slot'+(m.rarity==='Legendary'?' gold':'')+(m.rarity.includes('Mythic')?' myth':'');
+    const cc=document.createElement('canvas');cc.width=150;cc.height=104;cc.style.cssText='width:100%;display:block';drawRug(cc.getContext('2d'),150,104,m);
+    const lab=document.createElement('span');const where=r.spots.indexOf(k);lab.textContent=m.name.replace(/^The /,'')+(where===pickI?' (here now)':where>=0?' (in room)':'');
+    b.append(cc,lab);b.onclick=()=>{const j=r.spots.indexOf(k);if(j>=0)r.spots[j]=null;r.spots[pickI]=k;store.set('save',save);$('#pick').classList.remove('show');renderRoom();initAudio();blip(660,.15,'triangle',.06)};g.append(b)}
+  $('#pickEmpty').hidden=!r.spots[i];$('#pick').classList.add('show');$('#pickClose').focus()}
+$('#pickClose').onclick=()=>$('#pick').classList.remove('show');
+$('#pickEmpty').onclick=()=>{roomData().spots[pickI]=null;store.set('save',save);$('#pick').classList.remove('show');renderRoom()};
+$('#roomName').oninput=e=>{const r=roomData();r.name=e.target.value.slice(0,24);store.set('save',save);$('#plaque').textContent=r.name||'My Rug Room'};
+$('#roomBtn').onclick=openRoom;$('#rvRoom').onclick=openRoom;
+$('#roomClose').onclick=()=>{$('#room').classList.remove('show');if(stage==='done'&&!$('#reveal').classList.contains('show'))newRug()};
 $('#collBtn').onclick=openColl;$('#rvColl').onclick=openColl;
 $('#collClose').onclick=()=>{$('#coll').classList.remove('show');if(stage==='done'&&!$('#reveal').classList.contains('show'))newRug()};
-addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#coll').classList.contains('show'))$('#collClose').click();else if(e.key==='Enter'&&$('#reveal').classList.contains('show')&&!$('#coll').classList.contains('show'))$('#rvNext').click()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#pick').classList.contains('show'))$('#pickClose').click();else if(e.key==='Escape'&&$('#room').classList.contains('show'))$('#roomClose').click();else if(e.key==='Escape'&&$('#coll').classList.contains('show'))$('#collClose').click();else if(e.key==='Enter'&&$('#reveal').classList.contains('show')&&!$('#coll').classList.contains('show')&&!$('#room').classList.contains('show'))$('#rvNext').click()});
 
 renderPower();{const sq=EGG;let buf=[];
   addEventListener('keydown',e=>{const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(e.key.length!==1)return;
     buf.push(e.key.toLowerCase().charCodeAt(0));if(buf.length>sq.length)buf.shift();
-    if(buf.length===sq.length&&buf.every((v,i)=>v===sq[i])){buf=[];initAudio();$('#reveal').classList.remove('show');$('#coll').classList.remove('show');newRug(true);chime(true);buzz([40,40,40,40,80])}})}
+    if(buf.length===sq.length&&buf.every((v,i)=>v===sq[i])){buf=[];initAudio();['reveal','coll','room','pick'].forEach(id=>$('#'+id).classList.remove('show'));newRug(true);chime(true);buzz([40,40,40,40,80])}})}
 requestAnimationFrame(()=>{newRug();requestAnimationFrame(loop)});
 }
 </script>
