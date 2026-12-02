@@ -762,9 +762,9 @@ function work(dt){const ddx=P.x-P.lx,ddy=P.y-P.ly,dist=Math.hypot(ddx,ddy);P.spe
       for(const b of blobs){if(b.dr)continue;if(Math.abs(b.x-x)<w/2+b.r*.3&&Math.abs(b.y-y)<h/2+b.r){b.x+=sx2;b.y+=sy2;if(sy2>0)b.y=Math.max(b.y,y+h/2+b.r*.45);else if(sy2<0)b.y=Math.min(b.y,y-h/2-b.r*.45);b.x=Math.max(b.r,Math.min(W-b.r,b.x));b.y=Math.max(b.r,b.y)}}}
     mergeBlobs();gain(sqG,Math.min(.45,P.speed/1500));if(sqF)sqF.frequency.setTargetAtTime(300,AC.currentTime,.05)}
   else if(stage==='vac'){const w=vacW(),h=20;if(dist>1.5){const tg=Math.atan2(ddy,ddx)+Math.PI/2;let d=tg-P.ang;d=((d+3*Math.PI)%TAU)-Math.PI;P.ang+=d*.3}
-    if(dist>.8){const dv=G.land?ddx:ddy;if(Math.abs(dv)>dist*.35)P.vdir=dv>=0?1:-1}
-    const col=P.vdir>0?'rgba(255,250,240,.22)':'rgba(0,0,0,.24)',n=Math.max(1,Math.ceil(dist/4));
-    for(let i=1;i<=n;i++){const x=P.lx+ddx*i/n,y=P.ly+ddy*i/n;napX.save();napX.translate(x,y);napX.rotate(P.ang);napX.globalCompositeOperation='destination-out';napX.fillStyle='#000';napX.fillRect(-w/2,-h/2,w,h);napX.globalCompositeOperation='source-over';napX.fillStyle=col;napX.fillRect(-w/2,-h/2,w,h);napX.restore();
+    if(dist>.8)P.vdir=Math.abs(ddy)>dist*.5?(ddy>=0?1:-1):0;   /* screen up = darker, screen down = lighter, sideways = no stripe */
+    const col=P.vdir>0?'rgba(255,250,240,.22)':P.vdir<0?'rgba(0,0,0,.24)':null,n=Math.max(1,Math.ceil(dist/4));
+    for(let i=1;i<=n;i++){const x=P.lx+ddx*i/n,y=P.ly+ddy*i/n;napX.save();napX.translate(x,y);napX.rotate(P.ang);napX.globalCompositeOperation='destination-out';napX.fillStyle='#000';napX.fillRect(-w/2,-h/2,w,h);napX.globalCompositeOperation='source-over';if(col){napX.fillStyle=col;napX.fillRect(-w/2,-h/2,w,h)}napX.restore();
       vacX.save();vacX.translate(x,y);vacX.rotate(P.ang);vacX.fillStyle='#000';vacX.fillRect(-w/2,-h/2,w,h);vacX.restore()}
     gain(vacG,.16);gain(vacNG,.05+Math.min(.12,P.speed/6000));
     if(at(P.x,P.y)<.5)for(let i=0;i<3;i++){const ox=(Math.random()-.5)*w*1.2,oy=(Math.random()-.5)*60;spawn({t:'lint',x:P.x+ox,y:P.y+oy,vx:-ox*5,vy:-oy*5,g:0,life:.2,max:.2,s:1.5+Math.random()*2})}}
